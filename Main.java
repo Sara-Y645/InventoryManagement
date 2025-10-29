@@ -16,7 +16,6 @@ public class Main {
     private static ProductDAO productDAO;
 
     public static void main(String[] args) throws Exception {
-        // Initialize DAO and DB connection
         productDAO = new ProductDAO();
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8085), 0);
@@ -24,11 +23,10 @@ public class Main {
         server.createContext("/api/items", new ItemsHandler());
         server.setExecutor(Executors.newFixedThreadPool(8));
 
-        System.out.println("✅ Server started at http://localhost:8085");
+        System.out.println(" Server started at http://localhost:8085");
         server.start();
     }
 
-    // Serve static files (index.html, style.css)
     static class StaticHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -69,7 +67,6 @@ public class Main {
         }
     }
 
-    // API handler for /api/items
     static class ItemsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
