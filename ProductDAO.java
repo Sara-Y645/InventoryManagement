@@ -3,9 +3,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ProductDAO {
-    private static final String URL = "jdbc:mysql://localhost:3306/inventory_db";  // your DB name
-    private static final String USER = "root";  // your MySQL username
-    private static final String PASS = "root";  // your MySQL password
+    private static final String URL = "jdbc:mysql://localhost:3306/inventorydb";  
+    private static final String USER = "root";  
+    private static final String PASS = "root";  
 
     public ProductDAO() {
         try {
@@ -28,7 +28,6 @@ public class ProductDAO {
         return DriverManager.getConnection(URL, USER, PASS);
     }
 
-    // Fetch all products
     public List<Product> getAllProducts() throws SQLException {
         List<Product> list = new ArrayList<>();
         String sql = "SELECT * FROM products";
@@ -47,7 +46,7 @@ public class ProductDAO {
         return list;
     }
 
-    // Fetch product by ID
+    
     public Product getProductById(int id) throws SQLException {
         String sql = "SELECT * FROM products WHERE id = ?";
         try (Connection conn = getConnection();
@@ -66,7 +65,7 @@ public class ProductDAO {
         return null;
     }
 
-    // Add product
+   
     public void addProduct(Product p) throws SQLException {
         String sql = "INSERT INTO products (name, quantity, price) VALUES (?, ?, ?)";
         try (Connection conn = getConnection();
@@ -76,11 +75,11 @@ public class ProductDAO {
             ps.setDouble(3, p.getPrice());
             ps.executeUpdate();
 
-            // Get generated ID
+            
             ResultSet rs = ps.getGeneratedKeys();
             if (rs.next()) {
                 int id = rs.getInt(1);
-                // Update the product object with its new ID
+               
                 Product newP = new Product(id, p.getName(), p.getQuantity(), p.getPrice());
                 p.setName(newP.getName());
                 p.setPrice(newP.getPrice());
@@ -88,7 +87,7 @@ public class ProductDAO {
         }
     }
 
-    // Update product
+    
     public void updateProduct(Product p) throws SQLException {
         String sql = "UPDATE products SET name=?, quantity=?, price=? WHERE id=?";
         try (Connection conn = getConnection();
@@ -101,7 +100,7 @@ public class ProductDAO {
         }
     }
 
-    // Delete product
+    
     public void deleteProduct(int id) throws SQLException {
         String sql = "DELETE FROM products WHERE id=?";
         try (Connection conn = getConnection();
