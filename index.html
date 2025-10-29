@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Inventory Management System</h1>
+    </header>
+
+    <section class="add-section">
+      <h2>Add New Product</h2>
+      <form id="addForm">
+        <div class="form-group">
+          <input type="text" id="name" placeholder="Product Name" required>
+          <input type="number" id="quantity" placeholder="Quantity" min="0" required>
+          <input type="number" id="price" placeholder="Price" min="0" step="0.01" required>
+          <button type="submit" class="btn">Add Product</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="table-section">
+      <h2>Product List</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Quantity</th>
+            <th>Price (₹)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="productTableBody">
+          <tr>
+            <td colspan="5" style="text-align:center;">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    async function loadProducts() {
+      const response = await fetch("ProductServlet");
+      const products = await response.json();
+      const tableBody = document.getElementById("productTableBody");
+      tableBody.innerHTML = "";
+
+      if (products.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No products available</td></tr>`;
+        return;
+      }
+
+      products.forEach(p => {
+        const row = `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.quantity}</td>
+            <td>${p.price}</td>
+            <td>
+              <button class="btn delete-btn" onclick="deleteProduct(${p.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const quantity = document.getElementById("quantity").value;
+      const price = document.getElementById("price").value;
+
+      await fetch("ProductServlet", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: `name=${name}&quantity=${quantity}&price=${price}`
+      });
+
+      e.target.reset();
+      loadProducts();
+    });
+
+    async function deleteProduct(id) {
+      await fetch("DeleteProductServlet", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: `id=${id}`
+      });
+      loadProducts();
+    }
+
+    window.onload = loadProducts;
+  </script>
+</body>
+</html>
